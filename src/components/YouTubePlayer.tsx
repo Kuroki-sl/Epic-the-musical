@@ -1,14 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ExternalLink, Play, SkipForward } from 'lucide-react';
-import {
-  formatTrackNumber,
-  getThumbnailUrl,
-  getYouTubeWatchUrl,
-  SAGA_MAP,
-  type Song,
-  type ThumbnailQuality,
-} from '../data/epicData';
-import { SagaEmblem } from './SagaEmblem';
+import { getThumbnailUrl, type ThumbnailQuality } from '../data/epicData';
 
 interface YTPlayerInstance {
   loadVideoById: (videoId: string) => void;
@@ -76,56 +68,65 @@ function loadYouTubeIframeAPI(): Promise<YTNamespace> {
   return ytApiPromise;
 }
 
+export interface PlayerMedia {
+  videoId: string;
+  title: string;
+  duration: string;
+  creator: string;
+  subline: string;
+  watchUrl: string;
+}
+
 interface YouTubePlayerProps {
-  song: Song;
+  media: PlayerMedia;
+  renderEmblem: (size: number, className: string) => ReactNode;
   hasStarted: boolean;
   onRequestPlay: () => void;
   onEnded: () => void;
   onNext: () => void;
   hasNext: boolean;
   countdown: number | null;
-  nextSongTitle?: string;
+  nextTitle?: string;
   onCancelCountdown: () => void;
   onSkipCountdown: () => void;
 }
 
 export function YouTubePlayer({
-  song,
+  media,
+  renderEmblem,
   hasStarted,
   onRequestPlay,
   onEnded,
   onNext,
   hasNext,
   countdown,
-  nextSongTitle,
+  nextTitle,
   onCancelCountdown,
   onSkipCountdown,
 }: YouTubePlayerProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const isReadyRef = useRef(false);
-  const latestVideoIdRef = useRef(song.videoId);
+  const latestVideoIdRef = useRef(media.videoId);
   const onEndedRef = useRef(onEnded);
 
   const [isLoading, setIsLoading] = useState(false);
   const [embedError, setEmbedError] = useState<number | null>(null);
   const [thumbQuality, setThumbQuality] = useState<ThumbnailQuality>('maxres');
 
-  const saga = SAGA_MAP[song.sagaId];
-
   useEffect(() => {
-    latestVideoIdRef.current = song.videoId;
-  }, [song.videoId]);
+    latestVideoIdRef.current = media.videoId;
+  }, [media.videoId]);
 
   useEffect(() => {
     onEndedRef.current = onEnded;
   }, [onEnded]);
 
-  // Clear error state and retry highest-res thumbnail when switching song
+  // Clear error state and retry highest-res thumbnail when switching video
   useEffect(() => {
     setEmbedError(null);
     setThumbQuality('maxres');
-  }, [song.videoId]);
+  }, [media.videoId]);
 
   const fallbackThumbnail = () => {
     setThumbQuality((prev) => {
@@ -143,7 +144,7 @@ export function YouTubePlayer({
 
     if (playerRef.current) {
       if (isReadyRef.current) {
-        playerRef.current.loadVideoById(song.videoId);
+        playerRef.current.loadVideoById(media.videoId);
       }
       return;
     }
@@ -203,9 +204,9 @@ export function YouTubePlayer({
   // Switch active video on the existing player instance without recreating iframe
   useEffect(() => {
     if (hasStarted && playerRef.current && isReadyRef.current) {
-      playerRef.current.loadVideoById(song.videoId);
+      playerRef.current.loadVideoById(media.videoId);
     }
-  }, [song.videoId, hasStarted]);
+  }, [media.videoId, hasStarted]);
 
   // Cleanup player on full unmount
   useEffect(() => {
@@ -231,13 +232,13 @@ export function YouTubePlayer({
             type="button"
             className="player-facade"
             onClick={onRequestPlay}
-            aria-label={`Reproducir ${song.title}`}
+            aria-label={`Reproducir ${media.title}`}
           >
             <img
-              key={song.videoId}
+              key={media.videoId}
               className="facade-img"
-              src={getThumbnailUrl(song.videoId, thumbQuality)}
-              alt={`Miniatura de ${song.title}`}
+              src={getThumbnailUrl(media.videoId, thumbQuality)}
+              alt={`Miniatura de ${media.title}`}
               decoding="async"
               fetchPriority="high"
               onError={fallbackThumbnail}
@@ -251,7 +252,7 @@ export function YouTubePlayer({
             <div className="facade-scrim" aria-hidden="true" />
 
             <div className="facade-emblem-wrap" aria-hidden="true">
-              <SagaEmblem sagaId={saga.id} size={44} className="facade-emblem" />
+              {renderEmblem(44, 'facade-emblem')}
             </div>
 
             <div className="facade-center">
@@ -265,19 +266,17 @@ export function YouTubePlayer({
 
             <div className="facade-meta">
               <div className="facade-meta-text">
-                <div className="facade-title">{song.title}</div>
-                <div className="facade-subline">
-                  #{formatTrackNumber(song.number)} · {saga.name} · {saga.location}
-                </div>
+                <div className="facade-title">{media.title}</div>
+                <div className="facade-subline">{media.subline}</div>
               </div>
-              <span className="facade-duration">{song.duration}</span>
+              <span className="facade-duration">{media.duration}</span>
             </div>
           </button>
         )}
 
         {hasStarted && isLoading && !embedError && (
           <div className="player-loading" aria-live="polite">
-            <SagaEmblem sagaId={saga.id} size={28} className="overlay-emblem" />
+            {renderEmblem(28, 'overlay-emblem')}
             <div className="spinner" aria-hidden="true" />
             <span>Preparando la escena...</span>
           </div>
@@ -285,10 +284,10 @@ export function YouTubePlayer({
 
         {embedError !== null && (
           <div className="player-overlay" role="alert">
-            <SagaEmblem sagaId={saga.id} size={28} className="overlay-emblem" />
+            {renderEmblem(28, 'overlay-emblem')}
             <h3 className="player-overlay-title">Reproducción externa restringida</h3>
             <p className="player-overlay-text">
-              YouTube no permite reproducir esta animación de <strong>{song.creator}</strong> de
+              YouTube no permite reproducir esta animación de <strong>{media.creator}</strong> de
               forma incrustada (código {embedError}), ya sea por configuración del canal o
               restricciones de derechos de audio. Puedes verla directamente en YouTube o continuar
               con la siguiente.
@@ -296,7 +295,7 @@ export function YouTubePlayer({
             <div className="overlay-actions">
               <a
                 className="btn-primary"
-                href={getYouTubeWatchUrl(song.videoId)}
+                href={media.watchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -306,19 +305,19 @@ export function YouTubePlayer({
               {hasNext && (
                 <button type="button" className="btn-secondary" onClick={onNext}>
                   <SkipForward size={16} />
-                  Siguiente animación
+                  Siguiente video
                 </button>
               )}
             </div>
           </div>
         )}
 
-        {countdown !== null && nextSongTitle && embedError === null && (
+        {countdown !== null && nextTitle && embedError === null && (
           <div className="player-overlay" aria-live="polite">
-            <SagaEmblem sagaId={saga.id} size={28} className="overlay-emblem" />
-            <h3 className="player-overlay-title">Siguiente escena en {countdown}s</h3>
+            {renderEmblem(28, 'overlay-emblem')}
+            <h3 className="player-overlay-title">Siguiente video en {countdown}s</h3>
             <p className="player-overlay-text">
-              A continuación: <strong>{nextSongTitle}</strong>
+              A continuación: <strong>{nextTitle}</strong>
             </p>
             <div className="overlay-actions">
               <button type="button" className="btn-primary" onClick={onSkipCountdown}>

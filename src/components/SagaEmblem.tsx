@@ -1,4 +1,5 @@
 import type { SagaId } from '../data/epicData';
+import type { ExtraCategoryId } from '../data/extrasData';
 
 interface SagaEmblemProps {
   sagaId: SagaId;
@@ -173,6 +174,49 @@ export function OdysseyCrest({ size = 30, className }: OdysseyCrestProps) {
         strokeWidth="1.6"
         strokeLinecap="round"
       />
+    </svg>
+  );
+}
+
+interface ExtraEmblemProps {
+  categoryId: ExtraCategoryId;
+  size?: number;
+  className?: string;
+}
+
+export function ExtraEmblem({ categoryId, size = 20, className }: ExtraEmblemProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {categoryId === 'cut' && (
+        <>
+          <path d="M6.5 6.5V17.5C6.5 19.2 5.4 20 4.5 20H16.5C18.2 20 19.5 18.7 19.5 17V6.5C19.5 4.8 18.2 3.5 16.5 3.5H8.5C7.4 3.5 6.5 4.4 6.5 5.5" />
+          <path d="M6.5 6.5C6.5 5.4 5.6 4.5 4.5 4.5C3.7 4.5 3 5.2 3 6C3 6.8 3.7 7.5 4.5 7.5H6.5" />
+          <path d="M12.2 14.2V9.2L15.8 8.3V13" />
+          <circle cx="11" cy="14.4" r="1.4" />
+          <circle cx="14.6" cy="13.2" r="1.4" />
+        </>
+      )}
+
+      {categoryId === 'memes' && (
+        <>
+          <path d="M5 6.2C7.4 4.8 16.6 4.8 19 6.2V12.2C19 16.4 15.8 19.8 12 20.5C8.2 19.8 5 16.4 5 12.2V6.2Z" />
+          <path d="M8.2 10.6C8.8 9.6 10.1 9.6 10.7 10.6" />
+          <path d="M13.3 10.6C13.9 9.6 15.2 9.6 15.8 10.6" />
+          <path d="M8.4 14.2C9.5 16.4 14.5 16.4 15.6 14.2Z" />
+        </>
+      )}
     </svg>
   );
 }

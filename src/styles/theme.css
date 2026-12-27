@@ -220,6 +220,52 @@ a {
   flex-shrink: 0;
 }
 
+/* Primary Section Switcher (La Odisea | Extras) */
+.section-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0;
+  border-bottom: 1px solid var(--border-neutral);
+  flex-shrink: 0;
+}
+
+.section-nav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0.4rem 0.78rem;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    color 200ms var(--ease-out-expo),
+    border-color 200ms var(--ease-out-expo);
+}
+
+.section-nav-btn:focus-visible {
+  outline-offset: -3px;
+}
+
+.section-nav-btn:hover {
+  color: var(--text-primary);
+}
+
+.section-nav-btn.is-active {
+  color: var(--text-primary);
+  border-bottom-color: var(--saga-accent);
+}
+
 .progress-chip {
   display: inline-flex;
   align-items: center;
@@ -298,6 +344,10 @@ a {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   overflow: hidden;
+}
+
+.odyssey-track.is-extras {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .act-caesura {
@@ -1515,12 +1565,34 @@ a {
     display: flex;
     overflow-x: auto;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent 100%);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent 100%);
+  }
+
+  .odyssey-track:not(.is-extras)::after {
+    content: '';
+    flex: 0 0 22px;
   }
 
   .odyssey-track::-webkit-scrollbar {
     display: none;
+  }
+
+  .odyssey-track.is-extras {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-right: 0;
+    overflow-x: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .odyssey-track.is-extras .voyage-stop {
+    min-width: 0;
+  }
+
+  .odyssey-track.is-extras .voyage-stop:last-child {
+    padding-right: 0.6rem;
   }
 
   .voyage-stop {
@@ -1529,14 +1601,58 @@ a {
   }
 
   .voyage-stop:last-child {
-    padding-right: 1.5rem;
+    border-right: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .brand-sub {
+    display: none;
+  }
+
+  .header-inner {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .section-nav {
+    order: 3;
+    width: calc(100% + 2.5rem);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--border-neutral);
+    border-bottom: 0;
+    margin: 0.1rem -1.25rem -0.62rem;
+  }
+
+  .section-nav-btn {
+    margin-bottom: 0;
+    padding: 0.48rem 0.5rem;
+  }
+
+  .scene-meta-ledger {
+    gap: 0.4rem 0.85rem;
+  }
+
+  .scene-meta-ledger .meta-sep {
+    display: none;
   }
 }
 
 @media (max-width: 640px) {
   .header-inner {
     padding: 0.58rem 0.85rem;
-    gap: 0.55rem;
+    gap: 0.5rem 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .section-nav {
+    margin: 0.1rem -0.85rem -0.58rem;
+    width: calc(100% + 1.7rem);
+  }
+
+  .section-nav-btn {
+    font-size: 0.7rem;
   }
 
   .brand {
@@ -1597,22 +1713,22 @@ a {
   }
 
   .facade-center {
-    margin-bottom: 2.35rem;
+    margin-bottom: 3.1rem;
     gap: 0;
   }
 
   .facade-play-ring {
-    padding: 5px;
+    padding: 4px;
   }
 
   .facade-play-btn {
-    width: 50px;
-    height: 50px;
+    width: 46px;
+    height: 46px;
   }
 
   .facade-play-icon {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
   }
 
   .facade-hint {
@@ -1651,7 +1767,6 @@ a {
 
   .scene-meta-ledger {
     font-size: 0.82rem;
-    gap: 0.35rem 0.5rem;
   }
 
   .nav-row {

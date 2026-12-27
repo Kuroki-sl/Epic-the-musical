@@ -16,23 +16,37 @@ export function OdysseyProgress({
   const trackRef = useRef<HTMLDivElement | null>(null);
   const currentSegRef = useRef<HTMLButtonElement | null>(null);
 
+  const isFirstRunRef = useRef(true);
+
   useEffect(() => {
     const track = trackRef.current;
     const seg = currentSegRef.current;
-    if (!track || !seg || track.scrollWidth <= track.clientWidth) return;
-    const trackRect = track.getBoundingClientRect();
-    const segRect = seg.getBoundingClientRect();
-    if (segRect.left < trackRect.left) {
-      track.scrollTo({
-        left: track.scrollLeft - (trackRect.left - segRect.left) - 16,
-        behavior: 'smooth',
-      });
-    } else if (segRect.right > trackRect.right) {
-      track.scrollTo({
-        left: track.scrollLeft + (segRect.right - trackRect.right) + 32,
-        behavior: 'smooth',
-      });
-    }
+    if (!track || !seg) return;
+
+    const scrollCurrentIntoView = (instant: boolean) => {
+      if (track.scrollWidth <= track.clientWidth) return;
+      const trackRect = track.getBoundingClientRect();
+      const segRect = seg.getBoundingClientRect();
+      const behavior: ScrollBehavior = instant ? 'auto' : 'smooth';
+      if (segRect.left < trackRect.left) {
+        track.scrollTo({
+          left: Math.max(0, track.scrollLeft - (trackRect.left - segRect.left) - 16),
+          behavior,
+        });
+      } else if (segRect.right > trackRect.right) {
+        track.scrollTo({
+          left: track.scrollLeft + (segRect.right - trackRect.right) + 32,
+          behavior,
+        });
+      }
+    };
+
+    const instant = isFirstRunRef.current;
+    isFirstRunRef.current = false;
+    scrollCurrentIntoView(instant);
+
+    const rafId = window.requestAnimationFrame(() => scrollCurrentIntoView(instant));
+    return () => window.cancelAnimationFrame(rafId);
   }, [currentSagaId]);
 
   return (
