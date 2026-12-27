@@ -1,47 +1,55 @@
 # EPIC: The Musical — Las 40 Animaciones
 
-Aplicación web estática, rápida y optimizada para disfrutar las **40 animaciones** de *EPIC: The Musical* desde tu lista de reproducción de YouTube (`EpicSubEsp`), organizada por **Acto I y Acto II** y las **9 Sagas**.
+Aplicación web estática hecha con React, TypeScript y Vite para ver las **40 animaciones** de *EPIC: The Musical* organizadas por **Acto I**, **Acto II** y las **9 Sagas**.
 
 ## Características
-- **Carga instantánea:** Datos pre-extraídos localmente (0 ms de consulta a API) y fachada ligera antes de reproducir (no descarga scripts de YouTube hasta que pulsas *Play*).
-- **Un solo reproductor persistente:** Usa la YouTube IFrame API (`youtube-nocookie.com`) para cambiar entre las 40 animaciones sin recargar el iframe.
-- **Estética dinámica por Saga:** Cada una de las 9 sagas (*Troy, Cyclops, Ocean, Circe, Underworld, Thunder, Wisdom, Vengeance, Ithaca*) adapta suavemente los acentos y el brillo ambiental.
-- **Progreso guardado:** Recuerda la última canción y marca las animaciones vistas en `localStorage`, además de sincronizar `?cancion=N` en la URL.
-- **Auto-siguiente con cuenta regresiva**, **Modo Cine (`C`)**, atajos de teclado (`P` anterior, `N` siguiente, `C` cine), filtros por acto/saga y buscador instantáneo.
+- **Catálogo local sin API externa:** los datos de las 40 escenas están incluidos en `src/data/epicData.ts` y la fachada previa evita cargar scripts de YouTube hasta pulsar reproducir.
+- **Reproductor persistente:** utiliza la YouTube IFrame API (`youtube-nocookie.com`) para cambiar de canción sin recrear el iframe.
+- **Estética dinámica por saga:** cada una de las 9 sagas (*Troy, Cyclops, Ocean, Circe, Underworld, Thunder, Wisdom, Vengeance, Ithaca*) adapta la paleta de iluminación e incluye su emblema SVG propio.
+- **Seguimiento de progreso:** guarda en `localStorage` la última escena vista, las marcadas como vistas y la preferencia de auto-siguiente, además de sincronizar `?cancion=N` en la URL.
+- **Navegación rápida:** filtros por acto y saga, buscador instantáneo, **Modo cine** y atajos de teclado (`P` anterior, `N` siguiente, `C` cine).
 
-## Desarrollo local (Windows)
-> Si PowerShell bloquea `npm.ps1`, usa `npm.cmd`.
+## Estructura del proyecto
 
-```powershell
-npm.cmd install
-npm.cmd run dev
+```text
+├── public/
+│   ├── _headers          # Cabeceras de caché y seguridad
+│   ├── _redirects        # Redirección SPA para rutas y parámetros
+│   └── favicon.svg       # Emblema de la aplicación
+├── src/
+│   ├── components/
+│   │   ├── OdysseyProgress.tsx   # Ruta interactiva de las 9 sagas (Acto I y II)
+│   │   ├── PlaylistSidebar.tsx   # Libreto lateral con búsqueda y filtros
+│   │   ├── SagaEmblem.tsx        # Emblemas SVG originales por saga y cresta
+│   │   └── YouTubePlayer.tsx     # Escenario proscenio y YouTube IFrame API
+│   ├── data/
+│   │   └── epicData.ts           # Definición de las 9 sagas y 40 animaciones
+│   ├── styles/
+│   │   └── theme.css             # Sistema visual, tipografía y diseño responsive
+│   ├── App.tsx                   # Estado global, cabecera, folio de escena y atajos
+│   └── main.tsx                  # Punto de entrada de React
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
 ```
 
-Compilar para producción:
+## Cómo ejecutarlo localmente
 
-```powershell
-npm.cmd run build
-```
+Requisitos: **Node.js** y **npm**.
 
-La versión lista para publicar se genera en la carpeta `dist/`.
+> En Windows, si PowerShell bloquea `npm.ps1`, usa `npm.cmd`.
 
-## Publicar gratis en Cloudflare Pages
-
-### Opción A: Conectar con GitHub (recomendada)
-1. Sube este proyecto a un repositorio de GitHub.
-2. Entra a [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-3. Selecciona tu repositorio y usa esta configuración:
-   - **Framework preset:** `Vite`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-4. Haz clic en **Save and Deploy**. Cada vez que subas un cambio a GitHub, la página se actualizará sola.
-
-### Opción B: Subida directa sin GitHub
-1. Ejecuta `npm.cmd run build`.
-2. En **Cloudflare Dashboard** → **Workers & Pages** → **Create** → **Pages** → **Upload assets**.
-3. Sube el contenido de la carpeta `dist/` y pulsa **Deploy site**.
-
-O desde terminal con Wrangler:
-```powershell
-npx.cmd wrangler pages deploy dist
-```
+1. Instala las dependencias:
+   ```powershell
+   npm.cmd install
+   ```
+2. Inicia el servidor de desarrollo:
+   ```powershell
+   npm.cmd run dev
+   ```
+3. Para compilar y previsualizar la versión de producción:
+   ```powershell
+   npm.cmd run build
+   npm.cmd run preview
+   ```
